@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>कर्व डिस्ट्रीब्यूशन - दीपक कुमार शर्मा</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 8px;
+        }
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #0056b3;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+        .header h2 {
+            margin: 0;
+            color: #0056b3;
+            font-size: 1.3rem;
+        }
+        .header p {
+            margin: 4px 0 0;
+            font-size: 0.9rem;
+            color: #555;
+            font-weight: bold;
+        }
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+            background: #eef5ff;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .input-group label {
+            font-weight: 600;
+            margin-bottom: 3px;
+            font-size: 0.8rem;
+            color: #004085;
+        }
+        .input-group input, .input-group select {
+            padding: 7px;
+            border: 1px solid #b8daff;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            background: #fff;
+            width: 100%;
+        }
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        button {
+            flex: 1;
+            padding: 10px 6px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .btn-calc {
+            background-color: #0056b3;
+            color: white;
+        }
+        .btn-clear {
+            background-color: #6c757d;
+            color: white;
+        }
+        .btn-print {
+            background-color: #28a745;
+            color: white;
+        }
+        .info-bar {
+            margin-bottom: 10px;
+            font-size: 0.8rem;
+            color: #333;
+            background: #e9ecef;
+            padding: 7px 10px;
+            border-radius: 4px;
+            display: none;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .empty-msg {
+            text-align: center;
+            color: #666;
+            font-size: 0.85rem;
+            padding: 15px 5px;
+            background: #fafafa;
+            border: 1px dashed #ccc;
+            border-radius: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            font-size: 0.85rem;
+            display: none;
+        }
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 7px 3px;
+            text-align: center;
+            word-wrap: break-word;
+        }
+        th {
+            background-color: #0056b3;
+            color: white;
+            font-size: 0.8rem;
+        }
+        tr.station-row {
+            background-color: #fff3cd;
+            font-weight: bold;
+            color: #856404;
+        }
+        tr.station-row td {
+            border-top: 2px solid #ffc107;
+            border-bottom: 2px solid #ffc107;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            background: #0056b3;
+            color: white;
+        }
+        @media print {
+            .input-grid, .btn-group, .empty-msg {
+                display: none !important;
+            }
+            .container {
+                box-shadow: none;
+                padding: 0;
+            }
+            body {
+                background: white;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>कर्व डिस्ट्रीब्यूशन</h2>
+        <p>दीपक कुमार शर्मा, JE/PW सगोनी</p>
+    </div>
+
+    <div class="input-grid">
+        <div class="input-group">
+            <label for="cant">कैंट / Cant (mm)</label>
+            <input type="number" id="cant" placeholder="कैंट भरें" min="0" step="1">
+        </div>
+        <div class="input-group">
+            <label for="versine">वर्साइन / Versine (mm)</label>
+            <input type="number" id="versine" placeholder="वर्साइन भरें" min="0" step="1">
+        </div>
+        <div class="input-group">
+            <label for="tLength">ट्रांजिशन लेंथ (m)</label>
+            <input type="number" id="tLength" placeholder="लेंथ भरें (m)" min="10" step="10">
+        </div>
+        <div class="input-group">
+            <label for="sleepersPer10m">10m में स्लीपर</label>
+            <select id="sleepersPer10m">
+                <option value="16" selected>16 (5-5-6)</option>
+                <option value="17">17 (5-6-6)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn-calc" onclick="calculate()">टेबल तैयार करें</button>
+        <button class="btn-clear" onclick="clearAll()">खाली करें</button>
+        <button class="btn-print" onclick="window.print()">प्रिंट / PDF</button>
+    </div>
+
+    <div class="info-bar" id="summaryBar"></div>
+    <div class="empty-msg" id="emptyMsg">ऊपर कैंट, वर्साइन और ट्रांजिशन लेंथ भरकर <strong>"टेबल तैयार करें"</strong> बटन दबाएँ।</div>
+
+    <table id="resultTable">
+        <thead>
+            <tr>
+                <th style="width: 22%;">स्टेशन</th>
+                <th style="width: 18%;">दूरी (m)</th>
+                <th style="width: 22%;">स्लीपर</th>
+                <th style="width: 19%;">कैंट (mm)</th>
+                <th style="width: 19%;">वर्साइन (mm)</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function calculate() {
+        var cantVal = document.getElementById('cant').value;
+        var versineVal = document.getElementById('versine').value;
+        var tLengthVal = document.getElementById('tLength').value;
+
+        var emptyMsg = document.getElementById('emptyMsg');
+        var table = document.getElementById('resultTable');
+        var summaryBar = document.getElementById('summaryBar');
+        var tbody = document.getElementById('tableBody');
+
+        if (cantVal === '' || versineVal === '' || tLengthVal === '') {
+            emptyMsg.innerHTML = 'कृपया <strong>कैंट, वर्साइन और ट्रांजिशन लेंथ</strong> तीनों मान भरें।';
+            emptyMsg.style.display = 'block';
+            table.style.display = 'none';
+            summaryBar.style.display = 'none';
+            return;
+        }
+
+        var cant = parseFloat(cantVal);
+        var versine = parseFloat(versineVal);
+        var tLength = parseFloat(tLengthVal);
+        var per10m = parseInt(document.getElementById('sleepersPer10m').value, 10);
+
+        if (tLength <= 0) {
+            emptyMsg.innerHTML = 'ट्रांजिशन लेंथ 0 से अधिक होनी चाहिए।';
+            emptyMsg.style.display = 'block';
+            table.style.display = 'none';
+            summaryBar.style.display = 'none';
+            return;
+        }
+
+        tbody.innerHTML = '';
+        emptyMsg.style.display = 'none';
+        table.style.display = 'table';
+        summaryBar.style.display = 'flex';
+
+        var stations = tLength / 10;
+        var cantPer10m = Math.round(cant / stations);
+        var versinePer10m = Math.round(versine / stations);
+
+        summaryBar.innerHTML =
+            '<span><strong>कुल स्टेशन:</strong> ' + Math.round(stations) + '</span>' +
+            '<span><strong>कैंट/10m:</strong> ~' + cantPer10m + ' mm</span>' +
+            '<span><strong>वर्साइन/10m:</strong> ~' + versinePer10m + ' mm</span>';
+
+        function addRow(stLabel, dist, slp, cVal, vVal, isStation) {
+            var tr = document.createElement('tr');
+            if (isStation) tr.className = 'station-row';
+            var stHtml = stLabel ? '<span class="badge">' + stLabel + '</span>' : '-';
+            tr.innerHTML =
+                '<td>' + stHtml + '</td>' +
+                '<td>' + dist + ' m</td>' +
+                '<td>Slp ' + slp + '</td>' +
+                '<td>' + cVal + '</td>' +
+                '<td>' + vVal + '</td>';
+            tbody.appendChild(tr);
+        }
+
+        addRow('स्टेशन 0', 0, 1, 0, 0, true);
+
+        var fullStations = Math.floor(stations);
+        var stepOffsets = (per10m === 16) ? [5, 10, 16] : [5, 11, 17];
+        var stepDists = [3.33, 6.67, 10.0];
+
+        for (var s = 1; s <= fullStations; s++) {
+            var baseDist = (s - 1) * 10;
+            var baseSlp = (s - 1) * per10m;
+
+            for (var i = 0; i < 3; i++) {
+                var exactDist = baseDist + stepDists[i];
+                var displayDist = (i === 2) ? Math.round(exactDist) : exactDist.toFixed(1);
+                var slp = baseSlp + stepOffsets[i];
+                var cVal = Math.round((exactDist / tLength) * cant);
+                var vVal = Math.round((exactDist / tLength) * versine);
+                var isSt = (i === 2);
+                var stLabel = isSt ? ('स्टेशन ' + s) : '';
+
+                addRow(stLabel, displayDist, slp, cVal, vVal, isSt);
+            }
+        }
+    }
+
+    function clearAll() {
+        document.getElementById('cant').value = '';
+        document.getElementById('versine').value = '';
+        document.getElementById('tLength').value = '';
+        document.getElementById('tableBody').innerHTML = '';
+        document.getElementById('resultTable').style.display = 'none';
+        document.getElementById('summaryBar').style.display = 'none';
+        var emptyMsg = document.getElementById('emptyMsg');
+        emptyMsg.innerHTML = 'ऊपर कैंट, वर्साइन और ट्रांजिशन लेंथ भरकर <strong>"टेबल तैयार करें"</strong> बटन दबाएँ।';
+        emptyMsg.style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
